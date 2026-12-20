@@ -5,71 +5,1508 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>7:45 AM Executive AI Operations &amp; QA Pipeline</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 32px auto; padding: 0 18px; color: #1f2937; background: #faf9f6; }
-    header { border-bottom: 1px solid #d6d3cd; padding-bottom: 14px; margin-bottom: 20px; }
-    .back { font-size: 14px; text-decoration: none; color: #374151; }
-    h1 { margin: 8px 0 4px; font-size: 26px; }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
-    button { border: 1px solid #cbd5e1; background: #fff; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-    button.active { background: #111827; color: #fff; border-color: #111827; }
-    .item { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
-    .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
-    .qa { background: #fef3c7; color: #92400e; }
-    .ok { background: #dcfce7; color: #166534; }
-    .brief { background: #e0e7ff; color: #3730a3; }
-    .owner-box { background: #f3f4f6; border-left: 4px solid #111827; padding: 14px 16px; border-radius: 6px; margin-top: 20px; }
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Portfolio Governance Taxonomy */
+      --orange: #ea580c;
+      --orange-bg: #fff7ed;
+      --orange-bd: #fed7aa;
+
+      --green: #16a34a;
+      --green-bg: #f0fdf4;
+      --green-bd: #bbf7d0;
+
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-bd: #bfdbfe;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-bd: #fde68a;
+
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-bd: #fecaca;
+
+      --purple: #7c3aed;
+      --purple-bg: #f5f3ff;
+      --purple-bd: #ddd6fe;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Container */
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Header / Notion-style Topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+    }
+
+    h1 {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .nav-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: #fcfcfd;
+    }
+
+    .nav-pill.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .nav-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .nav-pill.active .nav-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.alert {
+      border-color: var(--red-bd);
+      background: linear-gradient(180deg, #fffdfd 0%, var(--red-bg) 100%);
+    }
+
+    .kpi-card.alert.resolved {
+      border-color: var(--green-bd);
+      background: linear-gradient(180deg, #fdfefd 0%, var(--green-bg) 100%);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .kpi-card.alert .kpi-value {
+      color: var(--red);
+    }
+
+    .kpi-card.alert.resolved .kpi-value {
+      color: var(--green);
+    }
+
+    .kpi-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-orange { background: var(--orange-bg); color: var(--orange); border-color: var(--orange-bd); }
+    .badge-green  { background: var(--green-bg);  color: var(--green);  border-color: var(--green-bd); }
+    .badge-blue   { background: var(--blue-bg);   color: var(--blue);   border-color: var(--blue-bd); }
+    .badge-amber  { background: var(--amber-bg);  color: var(--amber);  border-color: var(--amber-bd); }
+    .badge-red    { background: var(--red-bg);    color: var(--red);    border-color: var(--red-bd); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-bd); }
+
+    /* Sections / Panels */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fcfcfd;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Filter Pills */
+    .filter-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .filter-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    /* Queue Items */
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .queue-item {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background 0.15s ease;
+    }
+
+    .queue-item:last-child {
+      border-bottom: none;
+    }
+
+    .queue-item.flagged {
+      background: #fffafa;
+      border-left: 4px solid var(--red);
+    }
+
+    .queue-item.approved {
+      background: #fcfefd;
+      border-left: 4px solid var(--green);
+    }
+
+    .queue-item.ready {
+      border-left: 4px solid var(--blue);
+    }
+
+    .queue-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .queue-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .queue-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .queue-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .queue-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .queue-body {
+      font-size: 13.5px;
+      color: #334155;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .queue-item.flagged .queue-body {
+      border-color: var(--amber-bd);
+      background: var(--amber-bg);
+    }
+
+    .queue-body ul {
+      margin-left: 18px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .queue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0f172a;
+      border-color: #0f172a;
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+      border-color: #b91c1c;
+    }
+
+    .btn-success {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #15803d;
+      border-color: #15803d;
+    }
+
+    /* Owner Briefing Memo */
+    .memo-wrapper {
+      padding: 28px;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .memo-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .memo-section {
+      margin-bottom: 24px;
+    }
+
+    .memo-section h3 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .memo-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .memo-card ul {
+      margin-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .memo-blocker {
+      background: var(--red-bg);
+      border: 1px solid var(--red-bd);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .memo-blocker.resolved {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+    }
+
+    /* Daily Command Overview Grid */
+    .command-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 18px;
+      padding: 20px;
+    }
+
+    .command-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      background: var(--surface);
+    }
+
+    .command-card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .timeline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      gap: 10px;
+    }
+
+    .timeline-row:last-child {
+      border-bottom: none;
+    }
+
+    .timeline-time {
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 92px;
+    }
+
+    /* Rules & Guardrails */
+    .rules-layout {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .taxonomy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      align-items: center;
+    }
+
+    .rule-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rule-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rule-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--purple);
+      background: var(--purple-bg);
+      border: 1px solid var(--purple-bd);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .rule-form {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-field input,
+    .form-field select {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Diff Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .diff-box {
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+
+    .diff-box.old {
+      background: var(--red-bg);
+      border-color: var(--red-bd);
+    }
+
+    .diff-box.new {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+    }
+
+    .diff-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .diff-box.old .diff-label { color: var(--red); }
+    .diff-box.new .diff-label { color: var(--green); }
+
+    .strike {
+      text-decoration: line-through;
+      background: rgba(220, 38, 38, 0.12);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .highlight-good {
+      background: rgba(22, 163, 74, 0.15);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .modal-footer {
+      padding: 16px 22px;
+      border-top: 1px solid var(--border);
+      background: #fcfcfd;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 11px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .command-grid { grid-template-columns: 1fr; }
+      .rule-form { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .diff-grid { grid-template-columns: 1fr; }
+      .memo-wrapper { padding: 18px; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <a class="back" href="index.html">← Back to Portfolio</a>
-    <h1>7:45 AM Executive AI Operations &amp; QA Pipeline</h1>
-    <p>Illustrative sample workflow showing automated morning triage, human-in-the-loop QA catches, and plain-English owner reporting.</p>
-  </header>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="eyebrow">
+          <span class="live-dot"></span>
+          Executive Master Hub &middot; Interactive Prototype
+        </div>
+        <h1>7:45 AM Executive AI Operations &amp; QA Pipeline</h1>
+        <p class="subtitle">Human-in-the-Loop Automation Governance &nbsp;|&nbsp; Blending Executive Operations with AI Workflow QA</p>
+      </div>
+      <div class="header-meta">
+        <span class="meta-pill">Dallas / EST Window</span>
+        <span class="meta-pill" id="qaRulesCounter">Rules Logged: 3</span>
+      </div>
+    </header>
 
-  <div class="filters" role="group" aria-label="Filter queue items">
-    <button class="active" data-filter="all">All (3)</button>
-    <button data-filter="qa">QA Catches (1)</button>
-    <button data-filter="ok">Approved (1)</button>
-    <button data-filter="brief">Briefings (1)</button>
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="Dashboard sections">
+      <button class="nav-pill" data-tab="command" type="button">01. Daily Command</button>
+      <button class="nav-pill active" data-tab="queue" type="button">
+        02. QA Review Queue
+        <span class="nav-count" id="pendingTabBadge">4</span>
+      </button>
+      <button class="nav-pill" data-tab="briefing" type="button">03. Owner Briefing</button>
+      <button class="nav-pill" data-tab="rules" type="button">04. System Prompt &amp; Rules</button>
+    </nav>
+
+    <!-- Top KPI Bar -->
+    <section class="kpi-grid" aria-label="Morning run metrics">
+      <div class="kpi-card">
+        <span class="kpi-label">Leads Sorted</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value">14</span>
+          <span class="badge badge-blue">Automated</span>
+        </div>
+        <span class="kpi-note">Categorized &amp; CRM-ready</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Calls Summarized</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value">3</span>
+          <span class="badge badge-green">Verified</span>
+        </div>
+        <span class="kpi-note">Action items extracted</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Drafts Staged</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value">5</span>
+          <span class="badge badge-amber" id="stagedBadge">Pending QA</span>
+        </div>
+        <span class="kpi-note">Held before 8:00 AM send</span>
+      </div>
+      <div class="kpi-card alert" id="errorsKpiCard">
+        <span class="kpi-label">Errors Caught</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value" id="errorsKpiVal">1</span>
+          <span class="badge badge-red" id="errorsKpiBadge">Pricing Hold</span>
+        </div>
+        <span class="kpi-note" id="errorsKpiNote">Apex Solutions quote mismatch</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: DAILY COMMAND -->
+    <section class="view-section" id="tab-command">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Executive Daily Command Overview</h2>
+            <p class="panel-subtitle">How automated overnight AI runs connect directly to protected executive calendar blocks.</p>
+          </div>
+          <span class="badge badge-orange">Deep Work Protected</span>
+        </div>
+        <div class="command-grid">
+          <div class="command-card">
+            <h3>Today's AI-Assisted Schedule Alignment</h3>
+            <div class="timeline-row">
+              <span class="timeline-time">07:15 – 07:45</span>
+              <span>AI Pipeline: Lead sorting, call transcripts &amp; draft staging</span>
+              <span class="badge badge-purple">Admin</span>
+            </div>
+            <div class="timeline-row">
+              <span class="timeline-time">07:45 – 08:00</span>
+              <span><strong>Human QA Gate:</strong> Operator audits drafts &amp; sends owner memo</span>
+              <span class="badge badge-blue">Briefing</span>
+            </div>
+            <div class="timeline-row">
+              <span class="timeline-time">08:00 – 09:30</span>
+              <span>Q4 Expansion Strategy &amp; Pricing Review</span>
+              <span class="badge badge-orange">Deep Work</span>
+            </div>
+            <div class="timeline-row">
+              <span class="timeline-time">09:30 – 10:30</span>
+              <span>Apex Solutions Renewal Call (Updated Proposal)</span>
+              <span class="badge badge-green">External</span>
+            </div>
+            <div class="timeline-row">
+              <span class="timeline-time">17:00</span>
+              <span>End-of-Day Hard Stop &amp; Prompt Log Review</span>
+              <span class="badge badge-red">Hard Stop</span>
+            </div>
+          </div>
+          <div class="command-card">
+            <h3>Why Human-in-the-Loop Matters</h3>
+            <p style="font-size: 13.5px; color: #334155; margin-bottom: 14px;">
+              Automation saves hours, but unreviewed AI outputs create real business risk—wrong pricing, off-brand tone, or missed context.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;">
+              <div style="padding: 10px 12px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border);">
+                <strong>1. Stage, Never Blind-Send:</strong> Client-facing emails pause in the QA Review Queue until approved.
+              </div>
+              <div style="padding: 10px 12px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border);">
+                <strong>2. Catch &amp; Correct:</strong> Every discrepancy is fixed against source data before release.
+              </div>
+              <div style="padding: 10px 12px; background: var(--bg); border-radius: 8px; border: 1px solid var(--border);">
+                <strong>3. Close the Loop:</strong> Corrections become permanent guardrail rules so the agent learns.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QA REVIEW QUEUE (HERO FEATURE) -->
+    <section class="view-section active" id="tab-queue">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">07:45 AM QA Review Queue</h2>
+            <p class="panel-subtitle">4 staged AI outputs awaiting human sign-off before the 8:00 AM release window.</p>
+          </div>
+          <div class="filter-group" id="queueFilters">
+            <button class="filter-btn active" data-filter="all" type="button">All (4)</button>
+            <button class="filter-btn" data-filter="needs-review" type="button">Needs Review</button>
+            <button class="filter-btn" data-filter="held" type="button">QA Held</button>
+            <button class="filter-btn" data-filter="approved" type="button">Approved</button>
+          </div>
+        </div>
+        <div class="queue-list" id="queueList">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PLAIN-ENGLISH OWNER BRIEFING -->
+    <section class="view-section" id="tab-briefing">
+      <div class="panel">
+        <div class="memo-wrapper">
+          <div class="memo-header">
+            <div>
+              <span class="badge badge-blue" style="margin-bottom: 8px;">Plain-English Update &middot; No Jargon</span>
+              <h2 class="panel-title" style="font-size: 20px;">Morning Executive Briefing — 7:45 AM</h2>
+              <p class="panel-subtitle">Prepared for: Managing Partner &nbsp;|&nbsp; Status: 1 item held for your quick review</p>
+            </div>
+            <button class="btn btn-primary" id="copyBriefingBtn" type="button">Copy Briefing Text</button>
+          </div>
+
+          <div class="memo-section">
+            <h3>What's Done (Overnight &amp; Verified)</h3>
+            <div class="memo-card">
+              <ul>
+                <li><strong>14 new leads sorted:</strong> 3 high-intent inquiries flagged and routed for today's sales sync; 11 general requests queued for standard follow-up.</li>
+                <li><strong>3 call recordings summarized:</strong> Key takeaways and next steps from yesterday's UK Partnership Review and internal standups are logged and ready.</li>
+                <li><strong>4 drafts cleared QA checks:</strong> Routine follow-ups and a Thursday calendar reschedule suggestion are approved and staged cleanly.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="memo-section">
+            <h3>What's Next (Today's 3 Priorities)</h3>
+            <div class="memo-card">
+              <ul>
+                <li><strong>1. Apex Solutions Renewal (09:30 AM):</strong> Finalize and send the corrected $5,400 proposal before the call.</li>
+                <li><strong>2. Protect Morning Focus (08:00 – 09:30 AM):</strong> Keep your Deep Work block clear by shifting the overlapping 10:45 AM Thursday meeting.</li>
+                <li><strong>3. High-Intent Q4 Lead:</strong> Review the brief summary ahead of your Sales Sync so you can move quickly.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="memo-section">
+            <h3>Blocked / Needs Your Approval</h3>
+            <div class="memo-blocker" id="memoBlockerBox">
+              <div>
+                <div style="font-weight: 700; font-size: 14px; color: var(--red); margin-bottom: 4px;" id="memoBlockerTitle">
+                  Held Before Sending: Apex Solutions Proposal Quote
+                </div>
+                <p style="font-size: 13.5px; color: #334155;" id="memoBlockerDesc">
+                  The AI draft quoted <strong>$4,500</strong> instead of your approved Q4 rate of <strong>$5,400</strong>. I pulled it before it went out. Please review the side-by-side correction to approve and update the agent's rule.
+                </p>
+              </div>
+              <button class="btn btn-danger" id="memoReviewBtn" type="button">Review &amp; Fix</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SYSTEM PROMPT & GUARDRAILS -->
+    <section class="view-section" id="tab-rules">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Agent Feedback Loop &amp; SOP Guardrails</h2>
+            <p class="panel-subtitle">Every human correction becomes a permanent rule so the AI team improves daily.</p>
+          </div>
+          <span class="badge badge-purple">Governance Log</span>
+        </div>
+        <div class="rules-layout">
+          <!-- Calendar Taxonomy Link -->
+          <div class="taxonomy-bar">
+            <span style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-right: 4px;">Portfolio Taxonomy:</span>
+            <span class="badge badge-orange">Orange = Deep Work</span>
+            <span class="badge badge-green">Green = External / Approved</span>
+            <span class="badge badge-blue">Blue = Internal / Briefing</span>
+            <span class="badge badge-purple">Purple = Admin / Rules</span>
+            <span class="badge badge-red">Red = QA Hold / Hard Stop</span>
+          </div>
+
+          <!-- Rules List -->
+          <div id="rulesList" style="display: flex; flex-direction: column; gap: 12px;">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Add New Guardrail Rule Form -->
+          <form class="rule-form" id="addRuleForm">
+            <div class="form-field">
+              <label for="ruleText">New Guardrail Instruction</label>
+              <input id="ruleText" type="text" placeholder="e.g., Flag any discount above 10% for executive approval" required />
+            </div>
+            <div class="form-field">
+              <label for="ruleCategory">Taxonomy Tag</label>
+              <select id="ruleCategory">
+                <option value="Pricing &amp; Finance">Pricing &amp; Finance</option>
+                <option value="External Comms">External Comms</option>
+                <option value="Calendar Governance">Calendar Governance</option>
+                <option value="Data Security">Data Security</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit">+ Add Guardrail Rule</button>
+          </form>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <section id="queue">
-    <article class="item" data-type="qa">
-      <span class="tag qa">Pulled Before Send · Pricing QA</span>
-      <h3>Outbound Proposal Follow-Up — Dallas Prospect</h3>
-      <p><strong>Catch:</strong> Draft quoted $4,500 instead of approved $5,400 retainer. Held for correction and added a pricing-verification rule to the agent prompt.</p>
-    </article>
-    <article class="item" data-type="ok">
-      <span class="tag ok">Approved · Lead Triage</span>
-      <h3>Inbound Demo &amp; Referral Queue</h3>
-      <p>Sorted 11 overnight inquiries by deal size and routed two enterprise requests to the owner's afternoon slot.</p>
-    </article>
-    <article class="item" data-type="brief">
-      <span class="tag brief">Synthesized · Call Notes</span>
-      <h3>Yesterday's Discovery Call Digest</h3>
-      <p>Extracted three action items, owner commitments, and one open legal question without exposing raw transcripts.</p>
-    </article>
-  </section>
+  <!-- Diff Review Modal -->
+  <div class="modal-backdrop" id="diffModal" role="dialog" aria-modal="true" aria-labelledby="diffModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="badge badge-red" style="margin-bottom: 6px;">QA Hold &middot; Pricing Discrepancy</span>
+          <h3 id="diffModalTitle" style="font-size: 17px; font-weight: 700;">Follow-up Proposal — Apex Solutions</h3>
+        </div>
+        <button class="btn" id="closeModalBtn" type="button" aria-label="Close modal">Close</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; color: var(--text-muted);">
+          Caught during the 7:45 AM human QA review before leaving the outbox. Compare the AI-generated draft against the approved Q4 Rate Card correction below:
+        </p>
+        <div class="diff-grid">
+          <div class="diff-box old">
+            <span class="diff-label">AI Draft (Held)</span>
+            <p>
+              Hi Team Apex,<br /><br />
+              Following up on our Q4 renewal scope. The updated retainer is <span class="strike">$4,500/month</span> for executive ops support.<br /><br />
+              Best,<br />Executive Office
+            </p>
+          </div>
+          <div class="diff-box new">
+            <span class="diff-label">Approved Correction</span>
+            <p>
+              Hi Team Apex,<br /><br />
+              Following up on our Q4 renewal scope. The updated retainer is <span class="highlight-good">$5,400/month</span> for executive ops support.<br /><br />
+              Best,<br />Executive Office
+            </p>
+          </div>
+        </div>
+        <div style="background: var(--purple-bg); border: 1px solid var(--purple-bd); border-radius: 8px; padding: 12px 14px; font-size: 13px;">
+          <strong style="color: var(--purple);">Feedback Loop Action:</strong> Approving this correction will also log <strong>RULE-014</strong> into the System Prompt &amp; Rules tab: <em>"Always cross-check proposal totals against Q4 Rate Card before staging client drafts."</em>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="cancelModalBtn" type="button">Cancel</button>
+        <button class="btn btn-success" id="approveCorrectionBtn" type="button">Approve Corrected Draft &amp; Log Rule</button>
+      </div>
+    </div>
+  </div>
 
-  <section class="owner-box">
-    <h2>Plain-English Owner Update (07:45 SAST / Morning Check)</h2>
-    <p><strong>Done:</strong> Leads sorted and call digests ready. <strong>Needs approval:</strong> 1 corrected proposal email. <strong>Blocked:</strong> Waiting on updated rate sheet before sending tier-2 quotes.</p>
-  </section>
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
 
   <script>
-    const buttons = document.querySelectorAll('[data-filter]');
-    const items = document.querySelectorAll('#queue .item');
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        buttons.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        const filter = btn.dataset.filter;
-        items.forEach((item) => {
-          item.style.display = filter === 'all' || item.dataset.type === filter ? '' : 'none';
+    (function () {
+      // State Data
+      const state = {
+        activeTab: "queue",
+        activeFilter: "all",
+        apexRuleLogged: false,
+        items: [
+          {
+            id: "item-1",
+            title: "Follow-up Proposal — Apex Solutions",
+            type: "External Draft",
+            meta: "Staged by Comms Agent • 07:32 AM • Target: External (Green)",
+            status: "held", // held | ready | approved
+            badgeClass: "badge-red",
+            badgeLabel: "QA HOLD: Pricing Discrepancy",
+            categoryBadge: { cls: "badge-green", label: "External" },
+            bodyHtml:
+              "<strong>Issue Caught:</strong> AI drafted <strong style='color:var(--red)'>$4,500</strong> instead of the approved <strong>$5,400</strong> Q4 rate. Email was automatically paused prior to 8:00 AM send."
+          },
+          {
+            id: "item-2",
+            title: "Lead Triage Summary — Inbound Q4 Inquiry",
+            type: "Lead Sorting",
+            meta: "Staged by Triage Agent • 07:24 AM • Assigned to: Sales Sync",
+            status: "ready",
+            badgeClass: "badge-blue",
+            badgeLabel: "Needs Review",
+            categoryBadge: { cls: "badge-blue", label: "Internal Sync" },
+            bodyHtml:
+              "<strong>Category:</strong> High-Intent ($15k+ projected value) &nbsp;|&nbsp; <strong>Summary:</strong> Founder requested remote operations audit starting Q4; calendar link staged pending approval."
+          },
+          {
+            id: "item-3",
+            title: "Call Summary — UK Partnership Review",
+            type: "Transcript Summary",
+            meta: "Staged by Notes Agent • 07:19 AM • 3 Takeaways, 2 Action Items",
+            status: "ready",
+            badgeClass: "badge-blue",
+            badgeLabel: "Needs Review",
+            categoryBadge: { cls: "badge-green", label: "External" },
+            bodyHtml:
+              "<ul><li>Agreed on phased November rollout for London stakeholder interviews.</li><li>Legal to finalize NDA addendum by Thursday EOD.</li><li><strong>Action:</strong> Confirm travel buffer window and circulate revised agenda.</li></ul>"
+          },
+          {
+            id: "item-4",
+            title: "Calendar Conflict Hold — Thursday 10:45 AM",
+            type: "Calendar Governance",
+            meta: "Staged by Scheduling Agent • 07:16 AM • Protects Deep Work Block",
+            status: "ready",
+            badgeClass: "badge-amber",
+            badgeLabel: "Needs Review",
+            categoryBadge: { cls: "badge-orange", label: "Deep Work" },
+            bodyHtml:
+              "<strong>Recommendation:</strong> Move internal status check from Thursday 10:45 AM to Friday 13:30 PM to keep the <strong>Orange Deep Work</strong> block uninterrupted."
+          }
+        ],
+        rules: [
+          {
+            code: "RULE-012",
+            category: "Calendar Governance",
+            badgeCls: "badge-orange",
+            text: "Never schedule internal syncs inside 08:00–09:30 AM Orange Deep Work blocks without explicit executive override."
+          },
+          {
+            code: "RULE-013",
+            category: "Data Security",
+            badgeCls: "badge-purple",
+            text: "Strip API keys, client passwords, and raw billing tokens from call summaries before saving to shared briefing folders."
+          },
+          {
+            code: "RULE-014",
+            category: "Pricing & Finance",
+            badgeCls: "badge-red",
+            text: "Always cross-check proposal totals against Q4 Rate Card before staging client drafts (Active Guardrail — pending live trigger)."
+          }
+        ]
+      };
+
+      // Helpers
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+      let toastTimer;
+      function showToast(msg) {
+        const el = $("#toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      // Tab Switching
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        $$(".nav-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === tabName);
+        });
+        $$(".view-section").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === "tab-" + tabName);
+        });
+      }
+
+      $$(".nav-pill").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // Filter Switching
+      $$("#queueFilters .filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeFilter = btn.dataset.filter;
+          $$("#queueFilters .filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderQueue();
         });
       });
-    });
+
+      // Update KPI & Badges
+      function updateCounters() {
+        const pendingCount = state.items.filter((i) => i.status !== "approved").length;
+        const heldCount = state.items.filter((i) => i.status === "held").length;
+
+        $("#pendingTabBadge").textContent = pendingCount;
+        $("#qaRulesCounter").textContent = "Rules Logged: " + state.rules.length;
+
+        const stagedBadge = $("#stagedBadge");
+        if (pendingCount === 0) {
+          stagedBadge.textContent = "All Approved";
+          stagedBadge.className = "badge badge-green";
+        } else {
+          stagedBadge.textContent = pendingCount + " Pending";
+          stagedBadge.className = "badge badge-amber";
+        }
+
+        const errorsCard = $("#errorsKpiCard");
+        const errorsVal = $("#errorsKpiVal");
+        const errorsBadge = $("#errorsKpiBadge");
+        const errorsNote = $("#errorsKpiNote");
+
+        if (heldCount === 0) {
+          errorsCard.classList.add("resolved");
+          errorsVal.textContent = "0";
+          errorsBadge.textContent = "Resolved";
+          errorsBadge.className = "badge badge-green";
+          errorsNote.textContent = "Apex quote corrected & rule logged";
+
+          // Update Briefing Blocker Box
+          const box = $("#memoBlockerBox");
+          box.classList.add("resolved");
+          $("#memoBlockerTitle").style.color = "var(--green)";
+          $("#memoBlockerTitle").textContent = "Resolved: Apex Solutions Proposal Approved at $5,400";
+          $("#memoBlockerDesc").innerHTML =
+            "The pricing error was corrected, approved for release, and <strong>RULE-014</strong> is now active in the agent guardrail log.";
+          const memoBtn = $("#memoReviewBtn");
+          memoBtn.textContent = "Approved";
+          memoBtn.className = "btn btn-success";
+          memoBtn.disabled = true;
+        }
+      }
+
+      // Render Queue
+      function renderQueue() {
+        const container = $("#queueList");
+        const filtered = state.items.filter((item) => {
+          if (state.activeFilter === "all") return true;
+          if (state.activeFilter === "needs-review") return item.status === "ready";
+          if (state.activeFilter === "held") return item.status === "held";
+          if (state.activeFilter === "approved") return item.status === "approved";
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div style="padding: 36px; text-align: center; color: var(--text-muted); font-size: 14px;">No items match this filter.</div>';
+          return;
+        }
+
+        container.innerHTML = filtered
+          .map((item) => {
+            const stateClass = item.status === "held" ? "flagged" : item.status === "approved" ? "approved" : "ready";
+            const statusBadge =
+              item.status === "approved"
+                ? '<span class="badge badge-green">Approved</span>'
+                : `<span class="badge ${item.badgeClass}">${item.badgeLabel}</span>`;
+
+            let actionBtn = "";
+            if (item.status === "held") {
+              actionBtn = `<button class="btn btn-danger" data-action="review" data-id="${item.id}" type="button">Review &amp; Fix</button>`;
+            } else if (item.status === "ready") {
+              actionBtn = `<button class="btn btn-primary" data-action="approve" data-id="${item.id}" type="button">Approve</button>`;
+            } else {
+              actionBtn = `<button class="btn btn-success" disabled type="button">Approved &amp; Staged</button>`;
+            }
+
+            return `
+              <article class="queue-item ${stateClass}">
+                <div class="queue-top">
+                  <div class="queue-title-wrap">
+                    <div class="queue-badges">
+                      ${statusBadge}
+                      <span class="badge ${item.categoryBadge.cls}">${item.categoryBadge.label}</span>
+                      <span class="queue-meta">${item.type}</span>
+                    </div>
+                    <h3 class="queue-title">${item.title}</h3>
+                    <div class="queue-meta">${item.meta}</div>
+                  </div>
+                  <div class="btn-group">
+                    ${actionBtn}
+                  </div>
+                </div>
+                <div class="queue-body">${item.bodyHtml}</div>
+              </article>
+            `;
+          })
+          .join("");
+
+        // Bind Item Buttons
+        container.querySelectorAll("[data-action='review']").forEach((btn) => {
+          btn.addEventListener("click", openDiffModal);
+        });
+
+        container.querySelectorAll("[data-action='approve']").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const target = state.items.find((i) => i.id === btn.dataset.id);
+            if (target) {
+              target.status = "approved";
+              renderQueue();
+              updateCounters();
+              showToast("Approved: " + target.title);
+            }
+          });
+        });
+      }
+
+      // Render Rules
+      function renderRules() {
+        const list = $("#rulesList");
+        list.innerHTML = state.rules
+          .map(
+            (r) => `
+          <div class="rule-item">
+            <div class="rule-item-top">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="rule-code">${r.code}</span>
+                <span class="badge ${r.badgeCls}">${r.category}</span>
+              </div>
+              <span class="badge badge-green">Active</span>
+            </div>
+            <p style="font-size: 13.5px; color: var(--text); margin-top: 4px;">${r.text}</p>
+          </div>
+        `
+          )
+          .join("");
+      }
+
+      // Modal Controls
+      const modal = $("#diffModal");
+      function openDiffModal() {
+        modal.classList.add("open");
+      }
+      function closeDiffModal() {
+        modal.classList.remove("open");
+      }
+
+      $("#closeModalBtn").addEventListener("click", closeDiffModal);
+      $("#cancelModalBtn").addEventListener("click", closeDiffModal);
+      $("#memoReviewBtn").addEventListener("click", openDiffModal);
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeDiffModal();
+      });
+
+      $("#approveCorrectionBtn").addEventListener("click", () => {
+        const apex = state.items.find((i) => i.id === "item-1");
+        if (apex) {
+          apex.status = "approved";
+          apex.bodyHtml =
+            "<strong>Corrected &amp; Approved:</strong> Proposal updated from $4,500 to <strong>$5,400</strong> against Q4 Rate Card. Released for 08:00 AM send and logged as <strong>RULE-014</strong>.";
+        }
+        if (!state.apexRuleLogged) {
+          const rule14 = state.rules.find((r) => r.code === "RULE-014");
+          if (rule14) {
+            rule14.text =
+              "Always cross-check proposal totals against Q4 Rate Card before staging client drafts (Logged from Apex Solutions $4,500 → $5,400 QA fix).";
+          }
+          state.apexRuleLogged = true;
+        }
+        closeDiffModal();
+        renderQueue();
+        renderRules();
+        updateCounters();
+        showToast("Apex proposal approved ($5,400) & RULE-014 logged.");
+      });
+
+      // Copy Owner Briefing
+      $("#copyBriefingBtn").addEventListener("click", () => {
+        const text = [
+          "MORNING EXECUTIVE BRIEFING — 7:45 AM",
+          "",
+          "WHAT'S DONE:",
+          "- 14 new leads sorted (3 high-intent routed for today's sales sync).",
+          "- 3 call recordings summarized with action items extracted.",
+          "- 4 routine drafts cleared QA checks and staged.",
+          "",
+          "WHAT'S NEXT:",
+          "1. Apex Solutions Renewal (09:30 AM) — send corrected $5,400 proposal.",
+          "2. Protect 08:00–09:30 AM Deep Work block (shift overlapping Thursday meeting).",
+          "3. Review high-intent Q4 lead ahead of Sales Sync.",
+          "",
+          "BLOCKED / NEEDS APPROVAL:",
+          "- Held Apex Solutions draft: AI quoted $4,500 instead of $5,400. Pulled before sending."
+        ].join("\n");
+
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Owner Briefing copied to clipboard.");
+        } catch (err) {
+          showToast("Could not copy automatically. Please select text manually.");
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Add New Guardrail Rule
+      $("#addRuleForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = $("#ruleText");
+        const cat = $("#ruleCategory").value;
+        const val = input.value.trim();
+        if (!val) return;
+
+        const nextNum = 12 + state.rules.length;
+        const badgeMap = {
+          "Pricing & Finance": "badge-red",
+          "External Comms": "badge-green",
+          "Calendar Governance": "badge-orange",
+          "Data Security": "badge-purple"
+        };
+
+        state.rules.unshift({
+          code: "RULE-0" + nextNum,
+          category: cat,
+          badgeCls: badgeMap[cat] || "badge-blue",
+          text: val
+        });
+
+        input.value = "";
+        renderRules();
+        updateCounters();
+        showToast("New guardrail rule logged: RULE-0" + nextNum);
+      });
+
+      // Initial Render
+      renderQueue();
+      renderRules();
+      updateCounters();
+    })();
   </script>
 </body>
 </html>
