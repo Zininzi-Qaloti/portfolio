@@ -46,7 +46,7 @@
       --radius-sm: 8px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -60,14 +60,12 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Layout Container */
     .app-shell {
       max-width: 1120px;
       margin: 0 auto;
       padding: 24px 20px 64px;
     }
 
-    /* Header / Notion-style Topbar */
     .topbar {
       display: flex;
       flex-wrap: wrap;
@@ -134,7 +132,6 @@
       box-shadow: var(--shadow-sm);
     }
 
-    /* Navigation Tabs */
     .nav-tabs {
       display: flex;
       gap: 8px;
@@ -189,7 +186,6 @@
       color: #ffffff;
     }
 
-    /* KPI Strip */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -253,7 +249,6 @@
       color: var(--text-muted);
     }
 
-    /* Badges */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -273,7 +268,6 @@
     .badge-red    { background: var(--red-bg);    color: var(--red);    border-color: var(--red-bd); }
     .badge-purple { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-bd); }
 
-    /* Sections / Panels */
     .view-section {
       display: none;
       animation: fadeIn 0.2s ease;
@@ -318,7 +312,6 @@
       color: var(--text-muted);
     }
 
-    /* Filter Pills */
     .filter-group {
       display: flex;
       gap: 6px;
@@ -350,7 +343,6 @@
       border-color: var(--text);
     }
 
-    /* Queue Items */
     .queue-list {
       display: flex;
       flex-direction: column;
@@ -437,21 +429,12 @@
       gap: 4px;
     }
 
-    .queue-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
     .btn-group {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    /* Buttons */
     .btn {
       appearance: none;
       font-family: inherit;
@@ -512,7 +495,6 @@
       border-color: #15803d;
     }
 
-    /* Owner Briefing Memo */
     .memo-wrapper {
       padding: 28px;
       max-width: 820px;
@@ -579,7 +561,6 @@
       border-color: var(--green-bd);
     }
 
-    /* Daily Command Overview Grid */
     .command-grid {
       display: grid;
       grid-template-columns: 1.2fr 0.8fr;
@@ -621,7 +602,6 @@
       min-width: 92px;
     }
 
-    /* Rules & Guardrails */
     .rules-layout {
       padding: 20px;
       display: flex;
@@ -710,7 +690,6 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    /* Diff Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -814,7 +793,6 @@
       flex-wrap: wrap;
     }
 
-    /* Toast */
     .toast {
       position: fixed;
       bottom: 24px;
@@ -838,7 +816,6 @@
       transform: translateY(0);
     }
 
-    /* Responsive */
     @media (max-width: 860px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .command-grid { grid-template-columns: 1fr; }
@@ -854,7 +831,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
     <header class="topbar">
       <div class="brand-group">
         <div class="eyebrow">
@@ -870,7 +846,6 @@
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
     <nav class="nav-tabs" aria-label="Dashboard sections">
       <button class="nav-pill" data-tab="command" type="button">01. Daily Command</button>
       <button class="nav-pill active" data-tab="queue" type="button">
@@ -881,7 +856,6 @@
       <button class="nav-pill" data-tab="rules" type="button">04. System Prompt &amp; Rules</button>
     </nav>
 
-    <!-- Top KPI Bar -->
     <section class="kpi-grid" aria-label="Morning run metrics">
       <div class="kpi-card">
         <span class="kpi-label">Leads Sorted</span>
@@ -917,7 +891,6 @@
       </div>
     </section>
 
-    <!-- TAB 1: DAILY COMMAND -->
     <section class="view-section" id="tab-command">
       <div class="panel">
         <div class="panel-header">
@@ -977,7 +950,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: QA REVIEW QUEUE (HERO FEATURE) -->
     <section class="view-section active" id="tab-queue">
       <div class="panel">
         <div class="panel-header">
@@ -992,13 +964,10 @@
             <button class="filter-btn" data-filter="approved" type="button">Approved</button>
           </div>
         </div>
-        <div class="queue-list" id="queueList">
-          <!-- Rendered by JS -->
-        </div>
+        <div class="queue-list" id="queueList"></div>
       </div>
     </section>
 
-    <!-- TAB 3: PLAIN-ENGLISH OWNER BRIEFING -->
     <section class="view-section" id="tab-briefing">
       <div class="panel">
         <div class="memo-wrapper">
@@ -1051,7 +1020,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: SYSTEM PROMPT & GUARDRAILS -->
     <section class="view-section" id="tab-rules">
       <div class="panel">
         <div class="panel-header">
@@ -1062,7 +1030,6 @@
           <span class="badge badge-purple">Governance Log</span>
         </div>
         <div class="rules-layout">
-          <!-- Calendar Taxonomy Link -->
           <div class="taxonomy-bar">
             <span style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-right: 4px;">Portfolio Taxonomy:</span>
             <span class="badge badge-orange">Orange = Deep Work</span>
@@ -1072,12 +1039,8 @@
             <span class="badge badge-red">Red = QA Hold / Hard Stop</span>
           </div>
 
-          <!-- Rules List -->
-          <div id="rulesList" style="display: flex; flex-direction: column; gap: 12px;">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="rulesList" style="display: flex; flex-direction: column; gap: 12px;"></div>
 
-          <!-- Add New Guardrail Rule Form -->
           <form class="rule-form" id="addRuleForm">
             <div class="form-field">
               <label for="ruleText">New Guardrail Instruction</label>
@@ -1099,7 +1062,6 @@
     </section>
   </div>
 
-  <!-- Diff Review Modal -->
   <div class="modal-backdrop" id="diffModal" role="dialog" aria-modal="true" aria-labelledby="diffModalTitle">
     <div class="modal">
       <div class="modal-header">
@@ -1142,23 +1104,22 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
 
   <script>
     (function () {
-      // State Data
       const state = {
         activeTab: "queue",
         activeFilter: "all",
         apexRuleLogged: false,
+        nextRuleNumber: 15,
         items: [
           {
             id: "item-1",
             title: "Follow-up Proposal — Apex Solutions",
             type: "External Draft",
             meta: "Staged by Comms Agent • 07:32 AM • Target: External (Green)",
-            status: "held", // held | ready | approved
+            status: "held",
             badgeClass: "badge-red",
             badgeLabel: "QA HOLD: Pricing Discrepancy",
             categoryBadge: { cls: "badge-green", label: "External" },
@@ -1224,7 +1185,6 @@
         ]
       };
 
-      // Helpers
       const $ = (sel) => document.querySelector(sel);
       const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
@@ -1237,7 +1197,6 @@
         toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
       }
 
-      // Tab Switching
       function switchTab(tabName) {
         state.activeTab = tabName;
         $$(".nav-pill").forEach((btn) => {
@@ -1252,7 +1211,6 @@
         btn.addEventListener("click", () => switchTab(btn.dataset.tab));
       });
 
-      // Filter Switching
       $$("#queueFilters .filter-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.activeFilter = btn.dataset.filter;
@@ -1262,7 +1220,6 @@
         });
       });
 
-      // Update KPI & Badges
       function updateCounters() {
         const pendingCount = state.items.filter((i) => i.status !== "approved").length;
         const heldCount = state.items.filter((i) => i.status === "held").length;
@@ -1291,7 +1248,6 @@
           errorsBadge.className = "badge badge-green";
           errorsNote.textContent = "Apex quote corrected & rule logged";
 
-          // Update Briefing Blocker Box
           const box = $("#memoBlockerBox");
           box.classList.add("resolved");
           $("#memoBlockerTitle").style.color = "var(--green)";
@@ -1305,7 +1261,6 @@
         }
       }
 
-      // Render Queue
       function renderQueue() {
         const container = $("#queueList");
         const filtered = state.items.filter((item) => {
@@ -1361,7 +1316,6 @@
           })
           .join("");
 
-        // Bind Item Buttons
         container.querySelectorAll("[data-action='review']").forEach((btn) => {
           btn.addEventListener("click", openDiffModal);
         });
@@ -1379,7 +1333,6 @@
         });
       }
 
-      // Render Rules
       function renderRules() {
         const list = $("#rulesList");
         list.innerHTML = state.rules
@@ -1400,7 +1353,6 @@
           .join("");
       }
 
-      // Modal Controls
       const modal = $("#diffModal");
       function openDiffModal() {
         modal.classList.add("open");
@@ -1439,8 +1391,7 @@
         showToast("Apex proposal approved ($5,400) & RULE-014 logged.");
       });
 
-      // Copy Owner Briefing
-      $("#copyBriefingBtn").addEventListener("click", () => {
+      $("#copyBriefingBtn").addEventListener("click", async () => {
         const text = [
           "MORNING EXECUTIVE BRIEFING — 7:45 AM",
           "",
@@ -1458,22 +1409,25 @@
           "- Held Apex Solutions draft: AI quoted $4,500 instead of $5,400. Pulled before sending."
         ].join("\n");
 
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
         try {
-          document.execCommand("copy");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
           showToast("Owner Briefing copied to clipboard.");
         } catch (err) {
           showToast("Could not copy automatically. Please select text manually.");
         }
-        document.body.removeChild(ta);
       });
 
-      // Add New Guardrail Rule
       $("#addRuleForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const input = $("#ruleText");
@@ -1481,7 +1435,9 @@
         const val = input.value.trim();
         if (!val) return;
 
-        const nextNum = 12 + state.rules.length;
+        const code = "RULE-" + String(state.nextRuleNumber).padStart(3, "0");
+        state.nextRuleNumber += 1;
+
         const badgeMap = {
           "Pricing & Finance": "badge-red",
           "External Comms": "badge-green",
@@ -1490,7 +1446,7 @@
         };
 
         state.rules.unshift({
-          code: "RULE-0" + nextNum,
+          code,
           category: cat,
           badgeCls: badgeMap[cat] || "badge-blue",
           text: val
@@ -1499,10 +1455,9 @@
         input.value = "";
         renderRules();
         updateCounters();
-        showToast("New guardrail rule logged: RULE-0" + nextNum);
+        showToast("New guardrail rule logged: " + code);
       });
 
-      // Initial Render
       renderQueue();
       renderRules();
       updateCounters();
