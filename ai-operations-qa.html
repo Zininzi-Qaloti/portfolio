@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7:45 AM Executive AI Operations &amp; QA Pipeline</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 32px auto; padding: 0 18px; color: #1f2937; background: #faf9f6; }
+    header { border-bottom: 1px solid #d6d3cd; padding-bottom: 14px; margin-bottom: 20px; }
+    .back { font-size: 14px; text-decoration: none; color: #374151; }
+    h1 { margin: 8px 0 4px; font-size: 26px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+    button { border: 1px solid #cbd5e1; background: #fff; padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+    button.active { background: #111827; color: #fff; border-color: #111827; }
+    .item { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+    .qa { background: #fef3c7; color: #92400e; }
+    .ok { background: #dcfce7; color: #166534; }
+    .brief { background: #e0e7ff; color: #3730a3; }
+    .owner-box { background: #f3f4f6; border-left: 4px solid #111827; padding: 14px 16px; border-radius: 6px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="back" href="index.html">← Back to Portfolio</a>
+    <h1>7:45 AM Executive AI Operations &amp; QA Pipeline</h1>
+    <p>Illustrative sample workflow showing automated morning triage, human-in-the-loop QA catches, and plain-English owner reporting.</p>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filter queue items">
+    <button class="active" data-filter="all">All (3)</button>
+    <button data-filter="qa">QA Catches (1)</button>
+    <button data-filter="ok">Approved (1)</button>
+    <button data-filter="brief">Briefings (1)</button>
+  </div>
+
+  <section id="queue">
+    <article class="item" data-type="qa">
+      <span class="tag qa">Pulled Before Send · Pricing QA</span>
+      <h3>Outbound Proposal Follow-Up — Dallas Prospect</h3>
+      <p><strong>Catch:</strong> Draft quoted $4,500 instead of approved $5,400 retainer. Held for correction and added a pricing-verification rule to the agent prompt.</p>
+    </article>
+    <article class="item" data-type="ok">
+      <span class="tag ok">Approved · Lead Triage</span>
+      <h3>Inbound Demo &amp; Referral Queue</h3>
+      <p>Sorted 11 overnight inquiries by deal size and routed two enterprise requests to the owner's afternoon slot.</p>
+    </article>
+    <article class="item" data-type="brief">
+      <span class="tag brief">Synthesized · Call Notes</span>
+      <h3>Yesterday's Discovery Call Digest</h3>
+      <p>Extracted three action items, owner commitments, and one open legal question without exposing raw transcripts.</p>
+    </article>
+  </section>
+
+  <section class="owner-box">
+    <h2>Plain-English Owner Update (07:45 SAST / Morning Check)</h2>
+    <p><strong>Done:</strong> Leads sorted and call digests ready. <strong>Needs approval:</strong> 1 corrected proposal email. <strong>Blocked:</strong> Waiting on updated rate sheet before sending tier-2 quotes.</p>
+  </section>
+
+  <script>
+    const buttons = document.querySelectorAll('[data-filter]');
+    const items = document.querySelectorAll('#queue .item');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        items.forEach((item) => {
+          item.style.display = filter === 'all' || item.dataset.type === filter ? '' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
